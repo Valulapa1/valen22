@@ -94,7 +94,7 @@ export function layout(preheader: string, body: string): string {
 <tr><td style="background:#33202F;padding:22px 28px;color:#ffffff;font-family:Georgia,serif;letter-spacing:4px;font-size:15px">ESTOY PARA MÁS</td></tr>
 <tr><td style="padding:30px 28px;font-family:Georgia,serif;color:#1E1419;font-size:16px;line-height:1.6">${body}</td></tr>
 <tr><td style="padding:18px 28px 26px;font-family:Arial,sans-serif;color:#8a7a84;font-size:12px;line-height:1.5;border-top:1px solid #EFE6DD">
-Estoy Para Más · ${esc(eventConfig.eventDateLabel)} · Capital Federal, Buenos Aires<br>
+Estoy Para Más · ${esc(eventConfig.eventDateLabel)} · Los Cuatro Amaneceres, Mercedes<br>
 ¿Dudas? Respondé este mail o <a href="${waLink("Hola Valen! Tengo una consulta sobre Estoy Para Más")}" style="color:#A87C4F">escribinos por WhatsApp</a>.
 </td></tr></table></td></tr></table></body></html>`;
 }
@@ -143,8 +143,8 @@ ${accountBlock(acc.usdAr.title, acc.usdAr.rows)}${accountBlock(acc.usdExt.title,
 function scheduleBlock(r: ReservationForEmail): string {
   if (r.schedule.length < 2) return "";
   return `<table width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;font-size:14px;margin:8px 0">
-${r.schedule.map((x, i) => `<tr><td style="padding:6px 0;border-bottom:1px dashed #EFE6DD">${i === 0 ? "Seña · al reservar" : `Cuota ${i + 1} · antes del ${shortDate(x.date)}`}</td><td style="padding:6px 0;border-bottom:1px dashed #EFE6DD;text-align:right"><b>${money(x.amount, r.currency)}</b></td></tr>`).join("")}
-</table><p style="font-size:13px;color:#8a7a84;font-family:Arial,sans-serif">La seña confirma tu lugar y no es reembolsable. Las cuotas se completan antes del 15 de febrero.</p>`;
+${r.schedule.map((x, i) => `<tr><td style="padding:6px 0;border-bottom:1px dashed #EFE6DD">${i === 0 ? "Seña · al reservar" : eventConfig.balanceByAgreement ? "Saldo · a coordinar por WhatsApp" : `Cuota ${i + 1} · antes del ${shortDate(x.date)}`}</td><td style="padding:6px 0;border-bottom:1px dashed #EFE6DD;text-align:right"><b>${money(x.amount, r.currency)}</b></td></tr>`).join("")}
+</table><p style="font-size:13px;color:#8a7a84;font-family:Arial,sans-serif">La seña confirma tu lugar y no es reembolsable. ${eventConfig.balanceByAgreement ? "El saldo lo coordinamos con vos por WhatsApp." : "Las cuotas se completan antes del 15 de febrero."}</p>`;
 }
 
 function profileBlock(r: ReservationForEmail): string {
@@ -250,8 +250,8 @@ export function ticketEmail(r: ReservationForEmail, profileDone = false) {
 <tr><td style="padding:0 16px 6px" align="center">${esc(tierLabel(r))} · ${r.quantity} ${r.quantity > 1 ? "entradas" : "entrada"}</td></tr>
 <tr><td style="padding:0 16px 16px;font-family:monospace" align="center">${esc(r.external_reference)}</td></tr>
 </table>
-<p><b>Cuándo:</b> ${esc(eventConfig.eventDateLabel)}, de ${esc(r.ticket_type === "vip" ? eventConfig.vipHours : eventConfig.eventHours)}.${r.ticket_type === "vip" ? " Y el lunes 8 de marzo, la Mastermind VIP." : ""}<br>
-<b>Dónde:</b> Capital Federal, Buenos Aires. Te mandamos la dirección exacta unos días antes.</p>
+<p><b>Cuándo:</b> ${esc(eventConfig.eventDateLabel)}: ingreso el sábado desde las 8 hs, arrancamos a las 12 y cerramos el domingo a las 18 hs.${r.ticket_type === "vip" ? " Las VIP se quedan a dormir el domingo y el lunes 8 de marzo es la Mastermind." : ""}<br>
+<b>Dónde:</b> Los Cuatro Amaneceres, hotel de campo en Tomás Jofré, Mercedes (a 90 km de CABA). Hay traslado desde Capital: te pasamos los detalles por WhatsApp.</p>
 ${button(url, "Ver mi entrada")}
 <p>Mostrá el QR en la entrada (desde el celular está perfecto). Si no podés ir, podés transferirla a una amiga: avisanos por WhatsApp.</p>
 ${profileDone ? "" : profileBlock(r)}
@@ -285,9 +285,9 @@ ${button(lead.source === "home_adn" ? "https://calendly.com/valentinaparodi/60mi
       "Dos días que pueden cambiar tu año.",
       `<h1 style="font-weight:400;font-size:24px;margin:0 0 12px">Hola ${esc(name)} 🤍</h1>
 <p>Ayer dejaste tus datos en la página de <b>Estoy Para Más</b>. Te cuento lo más importante en 3 líneas:</p>
-<ul style="padding-left:18px"><li>Sábado 6 y domingo 7 de marzo, en Capital Federal. Vamos por 150 mujeres.</li>
+<ul style="padding-left:18px"><li>Sábado 6 y domingo 7 de marzo, camas adentro en un hotel de campo con pileta, a 90 km de CABA (con traslado desde Capital).</li>
 <li>Sábado: tu transformación personal. Domingo: tu nuevo entorno.</li>
-<li>Venite con una amiga: 2 entradas generales a precio especial.</li></ul>
+<li>Todas las comidas incluidas. Reservás con una seña de USD 100.</li></ul>
 ${button(`${siteUrl()}/estoy-para-mas#entradas`, "Ver las entradas")}
 <p>Si algo te frena, respondé este mail y lo charlamos.<br>Valen</p>`,
     ),

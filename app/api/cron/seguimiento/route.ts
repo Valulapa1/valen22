@@ -1,6 +1,6 @@
 import { findSuspicious, suspiciousReason } from "@/lib/spam";
 import { NextResponse } from "next/server";
-import { getPaymentSchedule, type PaymentPlan } from "@/config/event";
+import { eventConfig, getPaymentSchedule, type PaymentPlan } from "@/config/event";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getUsdRate } from "@/lib/dolar";
 import {
@@ -90,7 +90,9 @@ export async function GET(request: Request) {
       continue;
     }
 
-    // Señada: buscamos la próxima cuota impaga.
+    // Señada: buscamos la próxima cuota impaga. Si el saldo se coordina a
+    // mano, no mandamos recordatorios automáticos.
+    if (eventConfig.balanceByAgreement) continue;
     if (schedule.length < 2) continue;
     let acc = 0;
     let next: { index: number; date: string; amount: number } | null = null;

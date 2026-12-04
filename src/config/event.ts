@@ -9,49 +9,55 @@
 export const eventConfig = {
   id: "estas-para-mas-bsas-2027",
   name: "Estoy Para Más — 2.ª edición Buenos Aires 2027",
-  ticketName: "Entrada general · Preventa 2 días",
-  /** Precio de preventa por entrada (incluye sábado y domingo). */
-  ticketPrice: 55500,
-  currency: "ARS",
+  ticketName: "Entrada general · Preventa fin de semana",
+  /** Precio de preventa por entrada (sábado y domingo, con alojamiento y comidas). */
+  ticketPrice: 290,
+  currency: "USD",
   maxTicketsPerPurchase: 5,
   /** Primer día del evento (se usa para la cuenta regresiva). */
   eventDate: "2027-03-06",
   /** Texto de fecha que se muestra en correos y pantallas. */
   eventDateLabel: "Sábado 6 y domingo 7 de marzo de 2027",
-  eventTime: "10:00 a 18:00",
-  /** Horario corto para textos de la General: "de 10:00 a 18:00 hs". */
-  eventHours: "10:00 a 18:00 hs",
-  /** La VIP empieza antes (desayuno) y termina después (2 horas exclusivas). */
-  vipHours: "9:00 a 20:00 hs",
+  eventTime: "sábado desde las 8:00 (jornada desde las 12:00) al domingo 18:00",
+  /** Horario corto para textos de la General. */
+  eventHours: "del sábado desde las 8 hs al domingo a las 18 hs",
+  /** La VIP se queda a dormir el domingo y el lunes 8/3 tiene la Mastermind. */
+  vipHours: "del sábado al lunes 8 de marzo (Mastermind)",
   location:
-    "Salón privado en Capital Federal, Buenos Aires (la dirección exacta se envía al confirmar)",
-  /** Último día de la preventa de la entrada general (inclusive). */
-  presaleEndsAt: "2027-01-06",
+    "Los Cuatro Amaneceres, hotel de campo en Tomás Jofré, Mercedes (a 90 km de CABA). Hay traslado desde Capital.",
+  /** Último día de la preventa (inclusive). */
+  presaleEndsAt: "2027-01-15",
   /** WhatsApp al que se deriva cada reserva para coordinar la transferencia. */
   whatsappNumber: "5491168457007",
   /**
-   * Tipos de entrada. La General es en pesos; la VIP en dólares, y se puede
-   * pagar en dólares por transferencia o en pesos al dólar del día (también con
-   * tarjeta en Ualá). El precio de cada tipo sale siempre de acá.
+   * Tipos de entrada, las dos en dólares. Se reserva con una seña (no
+   * reembolsable) y el saldo se coordina por WhatsApp. Se paga en dólares por
+   * transferencia o en pesos (Ualá) al dólar del día.
    */
   tiers: {
     general: {
       label: "General · Preventa",
-      price: 55500,
-      currency: "ARS",
-      /** "Venite con una amiga": cada par de entradas generales cuesta esto. */
-      pairPrice: 88800,
+      price: 290,
+      currency: "USD",
+      /** Seña por entrada; el resto se coordina. */
+      deposit: 100,
+      limited: 120,
     },
-    /** VIP: solo 10 lugares y sin cuotas por transferencia. */
-    vip: { label: "VIP", price: 550, currency: "USD", limited: 10 },
+    /** VIP: solo 10 lugares, con Mastermind el lunes 8/3. */
+    vip: { label: "VIP", price: 700, currency: "USD", limited: 10, deposit: 100 },
   },
   /**
-   * Precio de la General después de la preventa (desde el 7/1). Se aplica solo
-   * según la fecha. Todavía no está definido: por ahora queda igual.
+   * Precio de la General después de la preventa (desde el 16/1). Todavía no
+   * está definido si sube: por ahora queda igual.
    */
-  generalAfterPresale: { label: "General", price: 55500, pairPrice: 88800 },
-  /** Las cuotas de la VIP se completan hasta esta fecha, inclusive. */
-  installmentsDeadline: "2027-02-15",
+  generalAfterPresale: { label: "General", price: 290 },
+  /**
+   * Fecha interna del saldo (el saldo se coordina por WhatsApp: no se muestra
+   * esta fecha ni se mandan recordatorios automáticos del saldo).
+   */
+  installmentsDeadline: "2027-03-01",
+  /** El saldo se coordina a mano: sin recordatorios automáticos de cuotas. */
+  balanceByAgreement: true,
   /** Datos de transferencia que ve la persona apenas reserva. */
   paymentAccounts: {
     ars: {
@@ -132,15 +138,9 @@ export function getCurrentTiers(at: Date = new Date()) {
   };
 }
 
-/**
- * Total de una reserva según tipo y cantidad. En la General, cada par de
- * entradas va al precio "Venite con una amiga"; la entrada suelta, a precio normal.
- */
+/** Total de una reserva según tipo y cantidad. */
 export function getTierTotal(ticketType: TierKey, quantity: number): number {
   const tier = getCurrentTier(ticketType);
-  if ("pairPrice" in tier) {
-    return Math.floor(quantity / 2) * tier.pairPrice + (quantity % 2) * tier.price;
-  }
   return tier.price * quantity;
 }
 
@@ -161,6 +161,15 @@ export function getPaymentSchedule(
   const tier = eventConfig.tiers[ticketType];
   const total = getTierTotal(ticketType, quantity);
   const today = from.toISOString().slice(0, 10);
+  // Seña por entrada hoy + saldo a coordinar (siempre, sin importar el plan).
+  if ("deposit" in tier && Number(tier.deposit) > 0) {
+    const deposit = Math.min(total, Number(tier.deposit) * quantity);
+    if (deposit >= total) return [{ date: today, amount: total }];
+    return [
+      { date: today, amount: deposit },
+      { date: eventConfig.installmentsDeadline, amount: total - deposit },
+    ];
+  }
   const max = "maxInstallments" in tier ? Number(tier.maxInstallments) : 1;
   if (plan !== "cuotas" || max < 2) return [{ date: today, amount: total }];
 

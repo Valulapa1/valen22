@@ -107,7 +107,7 @@ export default async function Entrada({
         <p style={{ fontFamily: "Arial, sans-serif", fontSize: 14, color: "#3a2e35", margin: 0 }}>
           {eventConfig.eventDateLabel}
           <br />
-          {HOURS(row.ticket_type)} · Capital Federal, Buenos Aires
+          {HOURS(row.ticket_type)} · Los Cuatro Amaneceres, Tomás Jofré (Mercedes)
         </p>
         {paid && !isStaff && (
           <p style={{ fontFamily: "Arial, sans-serif", fontSize: 13, color: "#6E5F69", margin: "16px 0 0" }}>

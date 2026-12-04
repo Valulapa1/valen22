@@ -166,8 +166,8 @@ export function VerificacionPago({ reference }: { reference: string | null }) {
           </div>
         </dl>
         <p className="pago-note">
-          Si no ves el mail, revisá spam o promociones. La dirección exacta del salón
-          te la mandamos unos días antes. Te espero con mucho amor, Valen.
+          Si no ves el mail, revisá spam o promociones. Los detalles del traslado
+          te los mandamos por WhatsApp. Te espero con mucho amor, Valen.
         </p>
         <div className="pago-actions">
           <a className="btn btn-primary" href="/estoy-para-mas">

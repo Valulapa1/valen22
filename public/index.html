@@ -914,6 +914,16 @@ h3{font-size:1.28rem;line-height:1.25;font-variation-settings:'opsz' 36}
       <h2>Dónde lo vamos a vivir.</h2>
       <p class="lead">Los Cuatro Amaneceres, un hotel de campo con pileta en Tomás Jofré (partido de Mercedes), a 90 km de CABA. Un fin de semana entero fuera de la rutina, juntas.</p>
     </div>
+    <style>
+      .lugar-fotos{display:grid;grid-template-columns:3fr 2fr;gap:14px;max-width:1000px;margin:0 auto 18px}
+      .lugar-fotos img{width:100%;height:340px;object-fit:cover;display:block;border-radius:var(--r)}
+      .lugar-fotos img:last-child{object-position:center top}
+      @media (max-width:760px){.lugar-fotos{grid-template-columns:1fr}.lugar-fotos img{height:230px}}
+    </style>
+    <div class="lugar-fotos rv">
+      <img src="/assets/img/lugar/pileta.jpg" alt="Pileta al aire libre rodeada de parque y reposeras en Los Cuatro Amaneceres" loading="lazy">
+      <img src="/assets/img/lugar/atardecer.jpg" alt="Las habitaciones de Los Cuatro Amaneceres frente al parque, al atardecer" loading="lazy">
+    </div>
     <div class="days rv">
       <div class="day">
         <div class="day-tag">El lugar</div>

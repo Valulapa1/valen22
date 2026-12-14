@@ -21,6 +21,7 @@ const SOURCE_LABEL: Record<string, string> = {
   home_adn: "Quiere agendar ADN",
   aplicacion_platino: "Aplicó a Platino",
   reserva: "Reserva",
+  sumate_evento: "Quiere ser parte (sponsor/ponente)",
 };
 
 const INTEREST_LABEL: Record<string, string> = {
@@ -29,6 +30,10 @@ const INTEREST_LABEL: Record<string, string> = {
   platino: "Platino",
   transformarte: "Transformarte",
   adn: "Método ADN",
+  ponencia: "Ponencia",
+  mesa_redonda: "Mesa redonda",
+  sponsor: "Sponsor / marca",
+  otra: "Otra forma de sumarse",
 };
 
 function formatDate(iso: string): string {
@@ -167,6 +172,7 @@ export function LeadsTable({
           <option value="home_adn">Quiere agendar ADN</option>
           <option value="aplicacion_platino">Aplicó a Platino</option>
           <option value="reserva">Reserva</option>
+          <option value="sumate_evento">Quiere ser parte (sponsor/ponente)</option>
         </select>
         <button type="button" className="admin-action" onClick={download} disabled={filtered.length === 0}>
           Descargar Excel

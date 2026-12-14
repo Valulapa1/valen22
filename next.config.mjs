@@ -11,6 +11,8 @@ const nextConfig = {
         { source: "/estoy-para-mas", destination: "/index.html" },
         // Casting de la serie de Estoy Para Más (inscripción vía Google Forms).
         { source: "/casting", destination: "/casting.html" },
+        // Para quienes quieren ser parte del evento: ponentes, mesa redonda y sponsors.
+        { source: "/sumate", destination: "/sumate.html" },
         // Legales.
         { source: "/terminos", destination: "/terminos.html" },
         { source: "/privacidad", destination: "/privacidad.html" },

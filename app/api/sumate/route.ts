@@ -33,7 +33,11 @@ const schema = z.object({
     errorMap: () => ({ message: "Elegí cómo te gustaría sumarte." }),
   }),
   brand: z.string().trim().max(120).optional().or(z.literal("").transform(() => undefined)),
-  instagram: z.string().trim().max(80).optional().or(z.literal("").transform(() => undefined)),
+  instagram: z
+    .string({ required_error: "Dejanos tu usuario de Instagram." })
+    .trim()
+    .max(80)
+    .refine((v) => v.replace(/^@/, "").length >= 2, "Dejanos tu usuario de Instagram."),
   message: z.string().trim().min(10, "Contanos un poco más (al menos una oración).").max(2000),
   visitorId: z.string().uuid().optional().or(z.literal("").transform(() => undefined)),
   // Campo trampa (oculto) y tiempo desde que abrió la página: filtran bots.

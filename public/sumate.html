@@ -273,7 +273,7 @@ footer p{margin-top:2px}
         </div>
         <div class="row">
           <label>Email<input type="email" name="email" autocomplete="email" required maxlength="160"><span class="err" data-for="email"></span></label>
-          <label>Instagram <small>(opcional)</small><input type="text" name="instagram" placeholder="@tuusuario" maxlength="80"></label>
+          <label>Instagram<input type="text" name="instagram" placeholder="@tuusuario" required maxlength="80"><span class="err" data-for="instagram"></span></label>
         </div>
         <fieldset>
           <legend>¿Cómo te gustaría sumarte?</legend>
@@ -359,7 +359,7 @@ footer p{margin-top:2px}
   form.addEventListener('submit', function(e){
     e.preventDefault();
     msg.textContent = '';
-    ['firstName','phone','email','role','message'].forEach(function(n){ setErr(n, ''); });
+    ['firstName','phone','email','instagram','role','message'].forEach(function(n){ setErr(n, ''); });
     var f = new FormData(form);
     var data = {
       firstName: String(f.get('firstName') || '').trim(),
@@ -377,6 +377,7 @@ footer p{margin-top:2px}
     if (data.firstName.length < 2) { setErr('firstName', 'Decinos tu nombre.'); bad = true; }
     if (!phoneOk(data.phone)) { setErr('phone', 'Si no sos de Argentina, poné tu WhatsApp con el código de país (ej. +52...).'); bad = true; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { setErr('email', 'Ingresá un email válido.'); bad = true; }
+    if (data.instagram.replace(/^@/, '').length < 2) { setErr('instagram', 'Dejanos tu usuario de Instagram.'); bad = true; }
     if (!data.role) { setErr('role', 'Elegí cómo te gustaría sumarte.'); bad = true; }
     if (data.message.length < 10) { setErr('message', 'Contanos un poco más (al menos una oración).'); bad = true; }
     if (bad) { msg.textContent = 'Revisá los datos marcados.'; return; }
@@ -416,7 +417,7 @@ footer p{margin-top:2px}
         'WhatsApp: ' + data.phone,
         'Email: ' + data.email
       ];
-      if (data.instagram) lines.push('Instagram: ' + data.instagram);
+      lines.push('Instagram: ' + data.instagram);
       if (data.brand) lines.push('Marca o proyecto: ' + data.brand);
       lines.push('Qué me gustaría aportar: ' + data.message);
       lines.push('');

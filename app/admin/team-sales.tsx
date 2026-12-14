@@ -1,100 +1,164 @@
-import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { COMMISSION_RATE, team } from "@/config/team";
-import { siteUrl } from "@/lib/site";
-import type { AdminRow } from "./paid";
+import { GROUP_BONUS, LEADER_RATE, COMMISSION_RATE, PRIZES, SALES_DEADLINE, team } from "@/config/team";
+import { getCurrentTier } from "@/config/event";
+import { memberUrl, siteUrl } from "@/lib/site";
+import { formatMoney, loadTeamStats } from "@/lib/team-stats";
+import { CopyLink, DeletePayout, ManualSaleForm, PayoutButton } from "./team-forms";
 
-type SaleRow = Pick<AdminRow, "status" | "amount_paid" | "total_amount" | "currency" | "quantity"> & { seller: string };
-
-function money(n: number, currency: string) {
-  return currency === "USD"
-    ? `USD ${Math.round(n).toLocaleString("es-AR")}`
-    : n.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
-}
+const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 /**
- * Ventas del equipo: lo que entró por el link personal (?v=) de cada una y su
- * 10%. La comisión "a pagar" sale solo de reservas pagas completas; lo que
- * está en cuotas o por cobrar queda "en camino".
+ * Ventas del equipo: lo que vendió cada persona (por su link o cargado a mano),
+ * sus puntos y premio, la comisión ganada (10% propio + 5% de su grupo si es
+ * líder), lo que ya se le pagó y lo que se le debe.
  */
 export async function TeamSales() {
-  const supabase = getSupabaseAdmin();
-  const [{ data: regs, error }, { data: leads }] = await Promise.all([
-    supabase
-      .from("event_registrations")
-      .select("seller, status, amount_paid, total_amount, currency, quantity")
-      .not("seller", "is", null)
-      .returns<SaleRow[]>(),
-    supabase.from("leads").select("seller").not("seller", "is", null).returns<{ seller: string }[]>(),
-  ]);
-
+  const stats = await loadTeamStats();
   const base = siteUrl();
-  const migrationMissing = Boolean(error && /seller/.test(error.message));
-
-  const rows = team.map((t) => {
-    const mine = (regs ?? []).filter((r) => r.seller === t.code);
-    const sum = (pred: (r: SaleRow) => boolean, cur: string, val: (r: SaleRow) => number) =>
-      mine.filter((r) => pred(r) && r.currency === cur).reduce((s, r) => s + val(r), 0);
-    const full = (r: SaleRow) => r.status === "confirmed";
-    const open = (r: SaleRow) => r.status !== "confirmed" && r.status !== "payment_failed";
-    return {
-      ...t,
-      link: `${base}/estoy-para-mas?v=${t.code}`,
-      contacts: (leads ?? []).filter((l) => l.seller === t.code).length,
-      reservas: mine.filter((r) => r.status !== "payment_failed").length,
-      entradas: mine.filter(full).reduce((s, r) => s + Number(r.quantity), 0),
-      payARS: sum(full, "ARS", (r) => Number(r.total_amount)) * COMMISSION_RATE,
-      payUSD: sum(full, "USD", (r) => Number(r.total_amount)) * COMMISSION_RATE,
-      wayARS: sum(open, "ARS", (r) => Number(r.total_amount)) * COMMISSION_RATE,
-      wayUSD: sum(open, "USD", (r) => Number(r.total_amount)) * COMMISSION_RATE,
-    };
-  });
-
-  const both = (ars: number, usd: number) =>
-    [ars ? money(ars, "ARS") : null, usd ? money(usd, "USD") : null].filter(Boolean).join(" + ") || "—";
+  const deadline = new Date(`${SALES_DEADLINE}T12:00:00Z`).toLocaleDateString("es-AR", { day: "numeric", month: "numeric" });
+  const allPayouts = stats.members
+    .flatMap((m) => m.payouts.map((p) => ({ ...p, name: m.name })))
+    .sort((a, b) => b.paid_at.localeCompare(a.paid_at));
 
   return (
     <section className="admin-section">
       <h2 className="admin-section-title">Ventas del equipo</h2>
       <p className="admin-section-note">
-        Lo que entró por el link personal de cada una. Comisión del {Math.round(COMMISSION_RATE * 100)}%: “a pagar” son
-        reservas pagas; “en camino”, reservas todavía por cobrar.
+        {pct(COMMISSION_RATE)} de comisión por cada venta pagada completa; las líderes suman {pct(LEADER_RATE)} de lo que vende
+        su grupo. Puntos: General 1, VIP 3 (cuentan las pagadas hasta el {deadline}). “Le debés” es lo ganado menos lo que ya
+        anotaste como pagado; “en camino”, lo que van a ganar cuando terminen de pagar.
       </p>
-      {migrationMissing && (
+      {stats.sellerMissing && (
         <p className="admin-section-note" style={{ fontWeight: 600 }}>
-          Falta activar el registro de ventas en la base de datos (archivo supabase/migrations/20261111000000_vendedoras.sql).
-          Hasta entonces los links funcionan, pero no se guarda quién vendió.
+          Falta activar el registro de ventas en la base de datos (supabase/migrations/20261111000000_vendedoras.sql).
         </p>
       )}
+      {stats.payoutsMissing && (
+        <p className="admin-section-note" style={{ fontWeight: 600 }}>
+          Para anotar comisiones pagadas falta crear la tabla de pagos en la base de datos
+          (supabase/migrations/20261214000000_comisiones_pagadas.sql). Lo demás ya funciona.
+        </p>
+      )}
+
+      <div className="admin-stats" style={{ marginBottom: 18 }}>
+        <div className="admin-stat">
+          <b>{stats.teamPaidTickets}</b>
+          <span>Entradas pagas que vendió el equipo</span>
+        </div>
+        {stats.groups.map((g) => (
+          <div className="admin-stat" key={g.leader}>
+            <b>
+              {g.paidTickets}/{GROUP_BONUS.tickets}
+            </b>
+            <span>
+              Grupo de {g.leaderName}
+              {g.bonusReached
+                ? ` · ganó el bono de USD ${GROUP_BONUS.amount}`
+                : ` · faltan ${g.bonusLeft} para el bono de USD ${GROUP_BONUS.amount}`}
+              {g.members.length ? ` (${g.members.join(", ")})` : " (todavía sin integrantes)"}
+            </span>
+          </div>
+        ))}
+      </div>
+      {stats.unassigned.length > 0 && (
+        <p className="admin-section-note">Sin grupo todavía: {stats.unassigned.join(", ")}.</p>
+      )}
+
       <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
             <tr>
               <th>Persona</th>
-              <th>Link para compartir</th>
+              <th>Links</th>
               <th>Contactos</th>
               <th>Reservas</th>
-              <th>Entradas pagas</th>
-              <th>Comisión a pagar</th>
+              <th>Pagas</th>
+              <th>Puntos</th>
+              <th>Comisión ganada</th>
+              <th>Ya pagado</th>
+              <th>Le debés</th>
               <th>En camino</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r.code}>
-                <td>{r.name}</td>
-                <td style={{ fontSize: ".8rem", userSelect: "all" }}>{r.link}</td>
-                <td>{r.contacts}</td>
-                <td>{r.reservas}</td>
-                <td>{r.entradas}</td>
+            {stats.members.map((m) => (
+              <tr key={m.code}>
                 <td>
-                  <b>{both(r.payARS, r.payUSD)}</b>
+                  {m.name}
+                  {m.isLeader && <div className="admin-sub">Líder</div>}
                 </td>
-                <td>{both(r.wayARS, r.wayUSD)}</td>
+                <td>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <CopyLink url={`${base}/estoy-para-mas?v=${m.code}`} label="Link de venta" />
+                    <CopyLink url={memberUrl(m.code)} label="Su página" />
+                  </div>
+                </td>
+                <td>{m.contacts}</td>
+                <td>{m.reservas}</td>
+                <td>{m.paidTickets}</td>
+                <td>
+                  {m.points}
+                  <div className="admin-sub">
+                    {m.prize ? m.prize.label : m.nextPrize ? `Le faltan ${m.nextPrize.points - m.points} para el 1.er premio` : ""}
+                  </div>
+                </td>
+                <td>
+                  {formatMoney(m.earned)}
+                  {m.isLeader && <div className="admin-sub">{formatMoney(m.leaderCommission)} de su grupo</div>}
+                </td>
+                <td>{formatMoney(m.paidOut)}</td>
+                <td>
+                  <b>{formatMoney(m.owed)}</b>
+                </td>
+                <td>{formatMoney(m.onTheWay)}</td>
+                <td>{!stats.payoutsMissing && <PayoutButton seller={m.code} name={m.name} suggested={m.owed.USD} />}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      <ManualSaleForm
+        team={team.map((t) => ({ code: t.code, name: t.name }))}
+        prices={{ general: getCurrentTier("general").price, vip: getCurrentTier("vip").price }}
+      />
+
+      {allPayouts.length > 0 && (
+        <>
+          <h3 className="admin-block-title" style={{ marginTop: 26 }}>Comisiones pagadas</h3>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Persona</th>
+                  <th>Monto</th>
+                  <th>Nota</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {allPayouts.map((p) => (
+                  <tr key={p.id}>
+                    <td>{new Date(p.paid_at).toLocaleDateString("es-AR")}</td>
+                    <td>{p.name}</td>
+                    <td>
+                      {p.currency} {Number(p.amount).toLocaleString("es-AR")}
+                    </td>
+                    <td>{p.note ?? ""}</td>
+                    <td>
+                      <DeletePayout id={p.id} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      <p className="admin-section-note" style={{ marginTop: 14 }}>
+        Premios (se queda con el más alto): {PRIZES.map((p) => `${p.points} puntos, ${p.label.toLowerCase()}`).join(" · ")}.
+      </p>
     </section>
   );
 }

@@ -19,3 +19,13 @@ export function ticketToken(reference: string): string {
 export function ticketUrl(reference: string): string {
   return `${siteUrl()}/entrada/${encodeURIComponent(reference)}?t=${ticketToken(reference)}`;
 }
+
+/** Firma del link privado de cada persona del equipo (no se puede adivinar). */
+export function memberToken(code: string): string {
+  const secret = process.env.ADMIN_SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "epm";
+  return createHmac("sha256", secret).update(`equipo:${code}`).digest("base64url").slice(0, 16);
+}
+
+export function memberUrl(code: string): string {
+  return `${siteUrl()}/equipo/${encodeURIComponent(code)}?k=${memberToken(code)}`;
+}

@@ -3,7 +3,15 @@ import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { notifyAdmin } from "@/lib/email";
 import { isValidPhone, suspiciousReason } from "@/lib/spam";
-import { normalizeSeller } from "@/config/team";
+import { normalizeSeller, sellerName } from "@/config/team";
+
+const SOURCE_LABEL: Record<string, string> = {
+  popup_evento: "la ventana de Estoy Para Más",
+  inline_evento: "el formulario de Estoy Para Más",
+  home_clase: "la clase de la página de inicio",
+  home_transformarte: "Transformarte en la página de inicio",
+  home_adn: "ADN en la página de inicio",
+};
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -131,6 +139,16 @@ export async function POST(request: Request) {
       console.error("[leads] Error guardando contacto:", error.message);
     } else {
       saved = true;
+      // Aviso a Valentina por cada contacto nuevo (las reservas avisan aparte).
+      if (!suspicious && d.source !== "aplicacion_platino" && d.source !== "reserva") {
+        const by = sellerName(seller);
+        await notifyAdmin(`Nuevo contacto: ${d.firstName}${by ? ` (de ${by})` : ""}`, [
+          `${d.firstName} dejó sus datos desde ${SOURCE_LABEL[d.source] ?? d.source}.`,
+          `WhatsApp: ${d.phone}${d.email ? ` · Email: ${d.email}` : ""}`,
+          ...(d.interest ? [`Le interesa: ${d.interest}`] : []),
+          ...(by ? [`Vino por el link de ${by}.`] : []),
+        ]);
+      }
       if (d.source === "aplicacion_platino" && !suspicious) {
         await notifyAdmin(`Nueva aplicación a Platino: ${d.firstName}`, [
           `${d.firstName} aplicó a Platino.`,

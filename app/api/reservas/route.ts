@@ -6,7 +6,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { money, notifyAdmin, reservationEmail, sendEmail } from "@/lib/email";
 import { getUsdRate } from "@/lib/dolar";
 import { isValidPhone, suspiciousReason } from "@/lib/spam";
-import { normalizeSeller } from "@/config/team";
+import { normalizeSeller, sellerName } from "@/config/team";
 import { vipLeft } from "@/lib/vip";
 
 export const runtime = "nodejs";
@@ -151,6 +151,7 @@ export async function POST(request: Request) {
         `Total: ${money(total, tier.currency)}${schedule.length > 1 ? ` en ${schedule.length} cuotas` : ""}.`,
         `WhatsApp: ${data.phone} · Email: ${data.email}`,
         `Código: ${reference}`,
+        ...(sellerName(seller) ? [`Vino por el link de ${sellerName(seller)}.`] : []),
       ]);
     }
     // También queda como contacto, para el seguimiento aunque no pague.

@@ -18,6 +18,7 @@ const ROLES = {
   ponencia: "Ponencia",
   mesa_redonda: "Mesa redonda",
   sponsor: "Sponsor / marca",
+  stand: "Stand",
   otra: "Otra forma",
 } as const;
 
@@ -29,7 +30,7 @@ const schema = z.object({
     .regex(/^\+?[\d\s\-().]{8,20}$/, "Ingresá un número de WhatsApp válido.")
     .refine(isValidPhone, "Si no sos de Argentina, ponelo con el código de país (ej. +52...)."),
   email: z.string().trim().toLowerCase().email("Ingresá un email válido.").max(160),
-  role: z.enum(["ponencia", "mesa_redonda", "sponsor", "otra"], {
+  role: z.enum(["ponencia", "mesa_redonda", "sponsor", "stand", "otra"], {
     errorMap: () => ({ message: "Elegí cómo te gustaría sumarte." }),
   }),
   brand: z.string().trim().max(120).optional().or(z.literal("").transform(() => undefined)),

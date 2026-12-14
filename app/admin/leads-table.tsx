@@ -33,6 +33,7 @@ const INTEREST_LABEL: Record<string, string> = {
   ponencia: "Ponencia",
   mesa_redonda: "Mesa redonda",
   sponsor: "Sponsor / marca",
+  stand: "Stand",
   otra: "Otra forma de sumarse",
 };
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sé parte de Estoy Para Más · Ponentes, mesa redonda y sponsors</title>
-<meta name="description" content="Buscamos ponentes, mujeres para la mesa redonda y marcas que quieran acompañar la 2.ª edición de Estoy Para Más: 6 y 7 de marzo de 2027, camas adentro. Agendá una llamada con Valentina Parodi.">
+<title>Sé parte de Estoy Para Más · Ponentes, mesa redonda, sponsors y stands</title>
+<meta name="description" content="Buscamos ponentes, mujeres para la mesa redonda, marcas y emprendedoras con stand que quieran acompañar la 2.ª edición de Estoy Para Más: 6 y 7 de marzo de 2027, camas adentro. Agendá una llamada con Valentina Parodi.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://valentinaparodi.com/sumate">
 <meta property="og:title" content="Sé parte de Estoy Para Más">
@@ -91,7 +91,7 @@ nav .btn{min-height:40px;padding:0 18px}
 .mosaic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .mosaic img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;display:block}
 .mosaic img:first-child{grid-column:1/-1;aspect-ratio:16/9}
-.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
 .way{border:1px solid var(--linea);padding:clamp(22px,2.6vw,32px);display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.03)}
 .way .n{font:italic 400 18px/1 "Playfair Display",serif;color:var(--oro)}
 .way h3{font-size:clamp(26px,2.6vw,32px);color:var(--perla)}
@@ -156,7 +156,7 @@ footer p{margin-top:2px}
       <img class="logo" src="/assets/img/logo-estoy-para-mas.jpg" alt="Estoy Para Más">
       <h1>Sé parte de Estoy Para Más</h1>
       <span class="firma">Tu voz y tu marca, en el escenario</span>
-      <p class="sub">Buscamos ponentes, mujeres para la mesa redonda y marcas que quieran acompañar la segunda edición: un fin de semana camas adentro con mujeres que saben que su vida puede ser más grande.</p>
+      <p class="sub">Buscamos ponentes, mujeres para la mesa redonda, marcas y emprendedoras con stand que quieran acompañar la segunda edición: un fin de semana camas adentro con mujeres que saben que su vida puede ser más grande.</p>
       <div class="facts">
         <div><b>6 y 7 de marzo</b><span>2027 · sábado y domingo, camas adentro</span></div>
         <div><b>Hotel de campo</b><span>Los Cuatro Amaneceres, a 90 km de CABA</span></div>
@@ -193,7 +193,7 @@ footer p{margin-top:2px}
 
 <section class="band uva" id="formas">
   <div class="wrap">
-    <p class="eyebrow">Tres formas de sumarte</p>
+    <p class="eyebrow">Cuatro formas de sumarte</p>
     <h2 style="color:var(--perla);margin-top:10px">Elegí desde dónde querés aportar</h2>
     <p class="lead">Los lugares son pocos, porque queremos que cada voz tenga su espacio. Las condiciones de cada uno te las cuento en una llamada.</p>
     <div class="ways">
@@ -229,6 +229,17 @@ footer p{margin-top:2px}
           <li>Una propuesta a medida, pensada en una llamada</li>
         </ul>
         <a class="btn" href="#sumate" data-role="sponsor">Quiero sumar mi marca</a>
+      </article>
+      <article class="way">
+        <span class="n">IV</span>
+        <h3>Stand</h3>
+        <span class="tag">Para emprendedoras</span>
+        <p>Una mesa o un espacio en el evento para mostrar, ofrecer y vender tus productos a todas las asistentes.</p>
+        <ul>
+          <li>Tus productos al alcance de mujeres que vienen a invertir en ellas</li>
+          <li>$250.000 por día o $350.000 los dos días</li>
+        </ul>
+        <a class="btn" href="#sumate" data-role="stand">Quiero un stand</a>
       </article>
     </div>
   </div>
@@ -281,6 +292,7 @@ footer p{margin-top:2px}
             <label class="role"><input type="radio" name="role" value="ponencia"><span>Ponencia</span></label>
             <label class="role"><input type="radio" name="role" value="mesa_redonda"><span>Mesa redonda</span></label>
             <label class="role"><input type="radio" name="role" value="sponsor"><span>Sponsor / marca</span></label>
+            <label class="role"><input type="radio" name="role" value="stand"><span>Stand</span></label>
             <label class="role"><input type="radio" name="role" value="otra"><span>Otra forma</span></label>
           </div>
           <span class="err" data-for="role"></span>
@@ -326,7 +338,7 @@ footer p{margin-top:2px}
      poné acá el link del tipo de llamada (ej. https://calendly.com/valentinaparodi/...). */
   var CALENDLY_URL = '';
   var WA_NUMBER = '5491168457007';
-  var ROLE_TEXT = { ponencia:'dar una ponencia', mesa_redonda:'estar en la mesa redonda', sponsor:'sumar mi marca como sponsor', otra:'sumarme' };
+  var ROLE_TEXT = { ponencia:'dar una ponencia', mesa_redonda:'estar en la mesa redonda', sponsor:'sumar mi marca como sponsor', stand:'tener un stand con mis productos', otra:'sumarme' };
 
   var t0 = Date.now();
   var form = document.getElementById('sumateForm');

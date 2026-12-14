@@ -408,7 +408,20 @@ footer p{margin-top:2px}
       var u = CALENDLY_URL + (CALENDLY_URL.indexOf('?') < 0 ? '?' : '&') + 'name=' + encodeURIComponent(data.firstName) + '&email=' + encodeURIComponent(data.email);
       book.href = u;
     } else {
-      var text = 'Hola Valen, soy ' + data.firstName + '. Completé el formulario de Estoy Para Más porque quiero ' + (ROLE_TEXT[data.role] || 'sumarme') + '. ¿Cuándo podemos hablar?';
+      // El mensaje lleva todos los datos del formulario, para que a Valen le lleguen por WhatsApp.
+      var lines = [
+        'Hola Valen, soy ' + data.firstName + '. Completé el formulario de Estoy Para Más porque quiero ' + (ROLE_TEXT[data.role] || 'sumarme') + '.',
+        '',
+        'Nombre: ' + data.firstName,
+        'WhatsApp: ' + data.phone,
+        'Email: ' + data.email
+      ];
+      if (data.instagram) lines.push('Instagram: ' + data.instagram);
+      if (data.brand) lines.push('Marca o proyecto: ' + data.brand);
+      lines.push('Qué me gustaría aportar: ' + data.message);
+      lines.push('');
+      lines.push('¿Cuándo podemos hablar?');
+      var text = lines.join('\n');
       book.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);
       book.textContent = 'Coordinar la llamada por WhatsApp';
     }

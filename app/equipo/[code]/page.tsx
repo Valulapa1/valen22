@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { timingSafeEqual } from "node:crypto";
-import { COMMISSION_RATE, GROUP_BONUS, LEADER_RATE, PRIZES, SALES_DEADLINE, normalizeSeller } from "@/config/team";
+import { AMBASSADOR_BENEFITS, COMMISSION_RATE, GROUP_BONUS, LEADER_RATE, PRIZES, SALES_DEADLINE, normalizeSeller } from "@/config/team";
 import { memberToken, siteUrl } from "@/lib/site";
 import { formatMoney, loadTeamStats } from "@/lib/team-stats";
 import { CopyLink } from "../../admin/team-forms";
@@ -73,7 +73,7 @@ export default async function MemberPage({
         <div className="admin-stat">
           <b>{me.points}</b>
           <span>
-            Puntos
+            Para tu lugar (VIP cuenta 3)
             {me.pointsOnTheWay > 0 ? ` (+${me.pointsOnTheWay} cuando terminen de pagar)` : ""}
           </span>
         </div>
@@ -92,24 +92,28 @@ export default async function MemberPage({
       </div>
 
       <section className="admin-section">
-        <h2 className="admin-section-title">Tu premio</h2>
+        <h2 className="admin-section-title">Lo que te llevás</h2>
+        <ul className="admin-section-note">
+          {AMBASSADOR_BENEFITS.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
         <p className="admin-section-note">
-          {me.prize ? `Ya ganaste: ${me.prize.label}. ` : ""}
+          {me.prize ? `Ya tenés: ${me.prize.label}. ` : ""}
           {me.nextPrize
-            ? `Te ${me.nextPrize.points - me.points === 1 ? "falta 1 punto" : `faltan ${me.nextPrize.points - me.points} puntos`} para: ${me.nextPrize.label}.`
-            : "Llegaste al premio más alto."}
+            ? `Te ${me.nextPrize.points - me.points === 1 ? "falta 1 entrada" : `faltan ${me.nextPrize.points - me.points} entradas`} para: ${me.nextPrize.label}.`
+            : "Ya tenés tu lugar VIP."}
         </p>
         <ul className="admin-section-note">
           {PRIZES.map((p) => (
             <li key={p.points} style={{ fontWeight: me.points >= p.points ? 600 : 400 }}>
               {me.points >= p.points ? "✓ " : ""}
-              {p.points} puntos: {p.label}
+              {p.points} entradas: {p.label}
             </li>
           ))}
         </ul>
         <p className="admin-section-note">
-          Cada entrada General pagada suma 1 punto y cada VIP, 3. Te quedás con el premio más alto que alcances con lo pagado
-          hasta el {deadline}.
+          Una VIP pagada cuenta como 3 entradas. Cuenta lo pagado hasta el {deadline}.
         </p>
       </section>
 

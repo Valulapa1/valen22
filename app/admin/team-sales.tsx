@@ -24,7 +24,7 @@ export async function TeamSales() {
       <h2 className="admin-section-title">Ventas del equipo</h2>
       <p className="admin-section-note">
         {pct(COMMISSION_RATE)} de comisión por cada venta pagada completa; las líderes suman {pct(LEADER_RATE)} de lo que vende
-        su grupo. Puntos: General 1, VIP 3 (cuentan las pagadas hasta el {deadline}). “Le debés” es lo ganado menos lo que ya
+        su grupo. Para el lugar en el evento, una General cuenta 1 y una VIP cuenta 3 (las pagadas hasta el {deadline}). “Le debés” es lo ganado menos lo que ya
         anotaste como pagado; “en camino”, lo que van a ganar cuando terminen de pagar.
       </p>
       {stats.sellerMissing && (
@@ -72,7 +72,7 @@ export async function TeamSales() {
               <th>Contactos</th>
               <th>Reservas</th>
               <th>Pagas</th>
-              <th>Puntos</th>
+              <th>Para su lugar</th>
               <th>Comisión ganada</th>
               <th>Ya pagado</th>
               <th>Le debés</th>
@@ -99,7 +99,7 @@ export async function TeamSales() {
                 <td>
                   {m.points}
                   <div className="admin-sub">
-                    {m.prize ? m.prize.label : m.nextPrize ? `Le faltan ${m.nextPrize.points - m.points} para el 1.er premio` : ""}
+                    {m.prize ? m.prize.label : m.nextPrize ? `Le faltan ${m.nextPrize.points - m.points}: ${m.nextPrize.label.toLowerCase()}` : ""}
                   </div>
                 </td>
                 <td>
@@ -157,7 +157,7 @@ export async function TeamSales() {
         </>
       )}
       <p className="admin-section-note" style={{ marginTop: 14 }}>
-        Premios (se queda con el más alto): {PRIZES.map((p) => `${p.points} puntos, ${p.label.toLowerCase()}`).join(" · ")}.
+        Lo que se llevan (una VIP cuenta como 3 entradas): {PRIZES.map((p) => `${p.points} entradas, ${p.label.toLowerCase()}`).join(" · ")}. Además, todas tienen un encuentro con vos cada 15 días y el reconocimiento en el escenario.
       </p>
     </section>
   );

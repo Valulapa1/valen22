@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { timingSafeEqual } from "node:crypto";
-import { AMBASSADOR_BENEFITS, COMMISSION_RATE, GROUP_BONUS, LEADER_RATE, PRIZES, SALES_DEADLINE, normalizeSeller } from "@/config/team";
+import { AMBASSADOR_BENEFITS, COMMISSION_RATE, MIN_TICKETS_FOR_COMMISSION, GROUP_BONUS, LEADER_RATE, PRIZES, SALES_DEADLINE, normalizeSeller } from "@/config/team";
 import { memberToken, siteUrl } from "@/lib/site";
 import { formatMoney, loadTeamStats } from "@/lib/team-stats";
 import { CopyLink } from "../../admin/team-forms";
@@ -79,7 +79,12 @@ export default async function MemberPage({
         </div>
         <div className="admin-stat">
           <b>{formatMoney(me.earned)}</b>
-          <span>Comisión ganada</span>
+          <span>
+            Comisión ganada
+            {!me.commissionUnlocked && (me.lockedCommission.USD || me.lockedCommission.ARS)
+              ? ` (+${formatMoney(me.lockedCommission)} que se libera al llegar a ${MIN_TICKETS_FOR_COMMISSION} entradas)`
+              : ""}
+          </span>
         </div>
         <div className="admin-stat">
           <b>{formatMoney(me.owed)}</b>

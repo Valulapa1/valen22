@@ -4,6 +4,7 @@ import {
   COMMISSION_RATE,
   GROUP_BONUS,
   LEADER_RATE,
+  MIN_TICKETS_FOR_COMMISSION,
   POINTS,
   PRIZES,
   groupOf,
@@ -44,6 +45,9 @@ export type MemberStats = {
   prize: (typeof PRIZES)[number] | null;
   nextPrize: (typeof PRIZES)[number] | null;
   ownCommission: Money;
+  /** false mientras no llega a 5 entradas pagas: su 10% queda retenido. */
+  commissionUnlocked: boolean;
+  lockedCommission: Money;
   leaderCommission: Money;
   earned: Money;
   paidOut: Money;
@@ -127,8 +131,10 @@ export async function loadTeamStats(): Promise<TeamStats> {
       .filter((r) => isOpen(r) && Number(r.amount_paid ?? 0) > 0)
       .reduce((s, r) => s + Number(r.quantity) * (POINTS[r.ticket_type ?? "general"] ?? 1), 0);
 
+    const commissionUnlocked = points >= MIN_TICKETS_FOR_COMMISSION;
     const ownCommission = zero();
-    paid.forEach((r) => addTo(ownCommission, r, COMMISSION_RATE));
+    const lockedCommission = zero();
+    paid.forEach((r) => addTo(commissionUnlocked ? ownCommission : lockedCommission, r, COMMISSION_RATE));
     const onTheWay = zero();
     mine.filter(isOpen).forEach((r) => addTo(onTheWay, r, COMMISSION_RATE));
 
@@ -159,6 +165,8 @@ export async function loadTeamStats(): Promise<TeamStats> {
       prize: reached.at(-1) ?? null,
       nextPrize: PRIZES.find((p) => points < p.points) ?? null,
       ownCommission,
+      commissionUnlocked,
+      lockedCommission,
       leaderCommission,
       earned,
       paidOut,

@@ -23,7 +23,7 @@ export async function TeamSales() {
     <section className="admin-section">
       <h2 className="admin-section-title">Ventas del equipo</h2>
       <p className="admin-section-note">
-        {pct(COMMISSION_RATE)} de comisión por cada venta pagada completa; las líderes suman {pct(LEADER_RATE)} de lo que vende
+        {pct(COMMISSION_RATE)} de comisión por cada venta pagada completa, que se cobra desde las 5 entradas pagas; las líderes suman {pct(LEADER_RATE)} de lo que vende
         su grupo. Para el lugar en el evento, una General cuenta 1 y una VIP cuenta 3 (las pagadas hasta el {deadline}). “Le debés” es lo ganado menos lo que ya
         anotaste como pagado; “en camino”, lo que van a ganar cuando terminen de pagar.
       </p>
@@ -105,6 +105,9 @@ export async function TeamSales() {
                 <td>
                   {formatMoney(m.earned)}
                   {m.isLeader && <div className="admin-sub">{formatMoney(m.leaderCommission)} de su grupo</div>}
+                  {!m.commissionUnlocked && (m.lockedCommission.USD > 0 || m.lockedCommission.ARS > 0) && (
+                    <div className="admin-sub">{formatMoney(m.lockedCommission)} retenidos hasta 5 entradas</div>
+                  )}
                 </td>
                 <td>{formatMoney(m.paidOut)}</td>
                 <td>

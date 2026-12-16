@@ -5,7 +5,10 @@
  * Lo que se reserva o deja datos desde ese link queda a su nombre.
  *
  * Reglas (las mismas del documento "Sistema de ventas"):
- * - 10% de comisión sobre cada venta pagada completa.
+ * - 10% de comisión sobre cada venta pagada completa, que se cobra recién
+ *   cuando la persona llega a 5 entradas pagas (una VIP cuenta como 3).
+ * - Una ponente o mesa redonda que traiga cobra comisión pero no cuenta
+ *   como entrada (no entra en event_registrations).
  * - Las líderes (Zoe y Trini) cobran además un 5% de lo que vende su grupo.
  * - Cada grupo que llega a 40 entradas pagas gana un bono de USD 300.
  * - Entradas pagas (una VIP cuenta como 3): con 5, lugar General en el
@@ -20,6 +23,8 @@ export const COMMISSION_RATE = 0.1;
 export const LEADER_RATE = 0.05;
 export const GROUP_BONUS = { tickets: 40, amount: 300, currency: "USD" } as const;
 export const SALES_GOAL = 82;
+/** Entradas pagas (VIP cuenta 3) que hacen falta para cobrar la comisión. */
+export const MIN_TICKETS_FOR_COMMISSION = 5;
 export const SALES_DEADLINE = "2027-02-27";
 
 export const POINTS: Record<string, number> = { general: 1, vip: 3 };
